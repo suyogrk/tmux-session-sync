@@ -21,7 +21,7 @@ cat >"$T/fake-claude" <<'EOF'
 echo -n claude >/proc/$$/comm
 [ "$1" = --resume ] && shift
 printf '{"pid":%d,"sessionId":"%s","cwd":"%s"}' $$ "$1" "$PWD" >"$HOME/.claude/sessions/$$.json"
-while :; do sleep 1; done
+sleep infinity  # one child, not a loop: bash can miss a Ctrl-C between two sleeps
 EOF
 chmod +x "$T/bin/claude"
 
