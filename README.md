@@ -17,7 +17,14 @@ It works on one machine. It does not copy sessions between computers.
 
 ## Install
 
-You need tmux, Python 3.8+ and [TPM](https://github.com/tmux-plugins/tpm). Add this to `~/.tmux.conf`:
+You need tmux, git, Python 3.8+ and [TPM](https://github.com/tmux-plugins/tpm), the tmux plugin manager.
+If you don't have TPM yet:
+
+```bash
+git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+```
+
+Add this to `~/.tmux.conf`:
 
 ```tmux
 set -g @plugin 'tmux-plugins/tpm'
@@ -32,7 +39,7 @@ set -g @continuum-save-interval '15'
 run '~/.tmux/plugins/tpm/tpm'
 ```
 
-Reload with `tmux source-file ~/.tmux.conf`, then press `prefix` + `I` to install the plugins.
+Reload with `tmux source-file ~/.tmux.conf`, then press `prefix` + `I` to install all three plugins.
 
 ## Use
 
@@ -58,20 +65,29 @@ Restart tmux for this to take effect. Then, after a restore, run:
 ~/.tmux/plugins/tmux-session-sync/scripts/claude_panes.py restore
 ```
 
-It only types into panes that are sitting at a shell prompt, and clears anything half typed there first.
+It skips panes that are running a program, in copy mode or using `synchronize-panes`. In the others it
+cancels anything half typed at the prompt first.
 
 ## Good to know
 
 - Anything opened since the last save is not restored.
-- Other running programs, such as dev servers, are not restarted.
+- Dev servers and most other programs are not restarted. tmux-resurrect reopens a few, such as `vim` and `less`.
 - Claude is resumed with `claude --resume <id>`. Other flags you started it with are not kept.
-- If you quit Claude in a pane, restore leaves that pane alone, and the next save forgets the conversation.
+- If you quit Claude in a pane, the next save forgets that conversation. If tmux crashes before then,
+  it is resumed.
+- After a reboot, a conversation stays on the list until a save sees it, or another conversation in its
+  pane, running. If you quit it before the next save, it can come back later. To forget them all, delete the files in
+  `~/.local/share/tmux-session-sync/`.
+- Don't add `claude` to `@resurrect-processes`. tmux-resurrect would start Claude too, and the two would clash.
+- Folders with control characters or backslashes in their name are not saved, because typing such a name into a shell
+  could run a command hidden in it.
+- tmux-continuum may turn off automatic save and restore while a second tmux server is running.
 - The plugin finds conversations through `~/.claude/sessions`, an internal Claude Code folder.
   A future Claude Code release could change it.
 - Tested on Linux (WSL2) with tmux 3.4. macOS is untested.
 
 Everything stays on your machine. The pane list, which holds folder paths and conversation IDs, is in
-`~/.local/share/tmux-session-sync/`.
+`~/.local/share/tmux-session-sync/` and only your user can read it.
 
 ## Test
 
